@@ -1,7 +1,7 @@
 import uuid
 
 from fastapi import Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordBearer
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
@@ -9,13 +9,13 @@ from app.core.database import get_db
 from app.core.security import decode_access_token
 from app.models.user import User
 
-# tokenUrl aponta pro endpoint de login — é só o que o Swagger usa
-# pra saber onde pedir o token na interface interativa (/docs).
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+# HTTPBearer: no Swagger, vira só um campo simples pra colar o token,
+# sem simular um formulário de login.
+bearer_scheme = HTTPBearer()
 
 
 async def get_current_user(
-    token: str = Depends(oauth2_scheme),
+    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
     db: AsyncSession = Depends(get_db),
 ) -> User:
     credentials_exception = HTTPException(
@@ -24,6 +24,7 @@ async def get_current_user(
         headers={"WWW-Authenticate": "Bearer"},
     )
 
+    token = credentials.credentials
     user_id = decode_access_token(token)
     if user_id is None:
         raise credentials_exception
