@@ -3,13 +3,14 @@ from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import select, func, Date
 
 from app.core.database import get_db
 from app.core.deps import get_current_user
 from app.models.user import User
 from app.models.application import Application, StatusHistory, ApplicationStatus
 from app.schemas.application import ApplicationCreate, ApplicationUpdate, ApplicationOut
+from app.schemas.stats import StatsSummary, StatusCount
 
 router = APIRouter(prefix="/applications", tags=["applications"])
 
@@ -38,6 +39,69 @@ async def create_application(
     await db.commit()
     await db.refresh(application)
     return application
+
+@router.get("/stats/summary", response_model=StatsSummary)
+async def get_stats_summary(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    # 1. Contagem de candidaturas agrupadas por status
+    status_result = await db.execute(
+        select(Application.status, func.count(Application.id))
+        .where(Application.user_id == current_user.id)
+        .group_by(Application.status)
+    )
+    by_status = [StatusCount(status=row[0], count=row[1]) for row in status_result.all()]
+    total = sum(item.count for item in by_status)
+
+    # 2. Taxa de conversão: % de candidaturas que chegaram a entrevista ou além
+    interview_stage_statuses = [
+        ApplicationStatus.INTERVIEW,
+        ApplicationStatus.TECHNICAL_TEST,
+        ApplicationStatus.OFFER,
+    ]
+    reached_result = await db.execute(
+        select(func.count(func.distinct(StatusHistory.application_id)))
+        .join(Application, Application.id == StatusHistory.application_id)
+        .where(
+            Application.user_id == current_user.id,
+            StatusHistory.status.in_(interview_stage_statuses),
+        )
+    )
+    reached_count = reached_result.scalar_one()
+    conversion_rate = round((reached_count / total * 100), 1) if total > 0 else 0.0
+
+    # 3. Tempo médio (em dias) até a primeira mudança de status
+    #    row_number() numera os eventos de cada candidatura em ordem cronológica.
+    #    O evento de rn=1 é sempre o "applied" inicial; rn=2 é a primeira mudança real.
+    rn = (
+        func.row_number()
+        .over(partition_by=StatusHistory.application_id, order_by=StatusHistory.changed_at)
+        .label("rn")
+    )
+    ranked = select(StatusHistory.application_id, StatusHistory.changed_at, rn).subquery()
+
+    second_entry = (
+        select(ranked.c.application_id, ranked.c.changed_at)
+        .where(ranked.c.rn == 2)
+        .subquery()
+    )
+
+    avg_days_result = await db.execute(
+        select(func.avg(func.cast(second_entry.c.changed_at, Date) - Application.applied_at))
+        .select_from(second_entry)
+        .join(Application, Application.id == second_entry.c.application_id)
+        .where(Application.user_id == current_user.id)
+    )
+    avg_days_raw = avg_days_result.scalar_one_or_none()
+    avg_days = round(float(avg_days_raw), 1) if avg_days_raw is not None else None
+
+    return StatsSummary(
+        total_applications=total,
+        by_status=by_status,
+        conversion_rate_to_interview=conversion_rate,
+        avg_days_to_first_response=avg_days,
+    )
 
 @router.get("/", response_model=list[ApplicationOut])
 async def list_applications(
