@@ -102,7 +102,7 @@ API REST para gerenciar candidaturas de vagas de emprego/estágio — criada com
 
 ## Demo ao vivo
 
-🔗 [https://job-tracker-api-xxxx.onrender.com/docs](https://job-tracker-api-xxxx.onrender.com/docs)
+🔗 [https://job-tracker-api-o3eg.onrender.com/docs](https://job-tracker-api-o3eg.onrender.com/docs)
 
 > Nota: hospedado no free tier do Render — a primeira requisição após um período de inatividade pode levar ~30-60s para responder (cold start).
 
