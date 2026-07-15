@@ -96,9 +96,15 @@ API REST para gerenciar candidaturas de vagas de emprego/estágio — criada com
 - [x] Autenticação JWT
 - [x] CRUD de candidaturas com filtros
 - [x] Histórico de status e estatísticas
-- [ ] Testes automatizados
-- [ ] Containerização completa (API + banco)
-- [ ] Deploy em produção
+- [x] Testes automatizados
+- [x] Containerização completa (API + banco)
+- [x] Deploy em produção
+
+## Demo ao vivo
+
+🔗 [https://job-tracker-api-xxxx.onrender.com/docs](https://job-tracker-api-xxxx.onrender.com/docs)
+
+> Nota: hospedado no free tier do Render — a primeira requisição após um período de inatividade pode levar ~30-60s para responder (cold start).
 
 ## Autor
 
