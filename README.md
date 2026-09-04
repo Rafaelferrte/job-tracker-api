@@ -40,7 +40,7 @@ API REST para gerenciar candidaturas de vagas de emprego/estágio — criada com
 
 1. Clone o repositório e entre na pasta:
 ```bash
-   git clone <url-do-repo>
+   git clone https://github.com/Rafaelferrte/job-tracker-api.git
    cd job-tracker-api
 ```
 
