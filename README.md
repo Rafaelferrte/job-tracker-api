@@ -17,6 +17,37 @@ API REST para organizar e acompanhar candidaturas a vagas de emprego e estágio.
 - Dashboard com estatísticas, incluindo contagem por status, taxa de conversão e tempo médio até a primeira resposta.
 - Documentação interativa da API com Swagger / OpenAPI.
 
+## Visão geral da arquitetura
+
+A aplicação separa as responsabilidades entre rotas HTTP, schemas de validação, modelos de persistência e componentes centrais de configuração, banco de dados e segurança.
+
+```mermaid
+flowchart TD
+    Client[Cliente HTTP / Swagger] --> API[FastAPI]
+    API --> Auth[Rotas de autenticação]
+    API --> Apps[Rotas de candidaturas]
+    Auth --> Security[Segurança / JWT]
+    Auth --> Schemas[Schemas Pydantic]
+    Apps --> Schemas
+    Apps --> Models[Modelos SQLAlchemy]
+    Models --> DB[(PostgreSQL)]
+    DB <--> Migrations[Alembic]
+```
+
+## Organização do código
+
+```text
+app/
+├── core/       # Configuração, banco, dependências e segurança
+├── models/     # Modelos SQLAlchemy
+├── routers/    # Endpoints de autenticação e candidaturas
+├── schemas/    # Validação e serialização com Pydantic
+├── services/  # Camada de serviços
+└── main.py     # Inicialização da aplicação
+alembic/        # Migrações do banco de dados
+tests/          # Testes automatizados
+```
+
 ## Tecnologias e decisões técnicas
 
 | Camada | Tecnologia | Utilização |
