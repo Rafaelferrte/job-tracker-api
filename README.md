@@ -1,115 +1,148 @@
 # Job Tracker API
 
-API REST para gerenciar candidaturas de vagas de emprego/estágio — criada como projeto de portfólio para demonstrar habilidades em desenvolvimento backend com Python.
+API REST para organizar e acompanhar candidaturas a vagas de emprego e estágio. O projeto foi desenvolvido como aplicação de portfólio para praticar desenvolvimento backend, autenticação, persistência de dados, testes e containerização.
+
+**Tecnologias:** Python · FastAPI · PostgreSQL · SQLAlchemy 2 · Alembic · Pydantic · JWT · Docker
+
+- **Demonstração / Swagger:** https://job-tracker-api-o3eg.onrender.com/docs
+- **Repositório:** https://github.com/Rafaelferrte/job-tracker-api
 
 ## Funcionalidades
 
-- Autenticação de usuários com JWT (registro e login)
-- CRUD completo de candidaturas (criar, listar, buscar, atualizar, deletar)
-- Filtros combináveis: por status, empresa (busca parcial), intervalo de datas
-- Rastreamento automático de histórico de mudanças de status
-- Dashboard de estatísticas: contagem por status, taxa de conversão, tempo médio até primeira resposta
-- Documentação interativa automática (Swagger/OpenAPI)
+- Cadastro e autenticação de usuários com JWT.
+- Senhas protegidas com hash bcrypt.
+- CRUD de candidaturas.
+- Filtros combináveis por status, empresa (busca parcial) e intervalo de datas.
+- Histórico de alterações de status das candidaturas.
+- Dashboard com estatísticas, incluindo contagem por status, taxa de conversão e tempo médio até a primeira resposta.
+- Documentação interativa da API com Swagger / OpenAPI.
 
-## Stack técnica
+## Tecnologias e decisões técnicas
 
-| Camada | Tecnologia |
-|---|---|
-| Framework web | FastAPI |
-| Banco de dados | PostgreSQL |
-| ORM | SQLAlchemy 2.0 (async) |
-| Migrations | Alembic |
-| Autenticação | JWT (python-jose) + bcrypt |
-| Containerização | Docker + Docker Compose |
-| Validação de dados | Pydantic v2 |
+| Camada | Tecnologia | Utilização |
+|---|---|---|
+| API | FastAPI | Construção dos endpoints REST |
+| Linguagem | Python | Implementação da aplicação |
+| Banco de dados | PostgreSQL | Persistência dos dados |
+| ORM | SQLAlchemy 2.0 assíncrono | Mapeamento e operações com o banco |
+| Migrações | Alembic | Versionamento do schema |
+| Validação | Pydantic v2 | Validação e serialização de dados |
+| Autenticação | JWT, python-jose e bcrypt | Tokens e proteção de senhas |
+| Infraestrutura | Docker Compose | Execução dos serviços |
+| Testes | Pytest, pytest-asyncio e HTTPX | Testes automatizados |
 
-## Por que essas escolhas técnicas
+### Algumas decisões de projeto
 
-- **SQLAlchemy assíncrono**: permite que a API atenda múltiplas requisições concorrentes sem bloquear enquanto espera o banco responder.
-- **UUID como chave primária**: evita IDs sequenciais adivinháveis (`/applications/1`, `/applications/2`), reduzindo superfície de ataque.
-- **Tabela de histórico separada** (`status_history`): guardar apenas o status atual da candidatura perderia a informação de *quando* cada mudança aconteceu — essencial para calcular métricas como tempo médio de resposta.
-- **Alembic**: qualquer mudança no schema do banco é versionada e reproduzível, em vez de alterações manuais no banco.
+- **Operações assíncronas com SQLAlchemy:** permitem que a aplicação utilize I/O assíncrono nas operações com o banco.
+- **UUID como identificador:** evita expor identificadores sequenciais simples nos recursos da API.
+- **Histórico de status separado:** preserva quando cada candidatura mudou de etapa, permitindo calcular métricas ao longo do tempo.
+- **Alembic:** mantém as alterações do schema versionadas e reproduzíveis.
 
-## Como rodar localmente
-
-### Pré-requisitos
-- Python 3.12+
-- Docker Desktop
-
-### Passos
-
-1. Clone o repositório e entre na pasta:
-```bash
-   git clone https://github.com/Rafaelferrte/job-tracker-api.git
-   cd job-tracker-api
-```
-
-2. Crie e ative o ambiente virtual:
-```bash
-   python -m venv venv
-   venv\Scripts\Activate.ps1   # Windows
-   source venv/bin/activate     # Linux/Mac
-```
-
-3. Instale as dependências:
-```bash
-   pip install -r requirements.txt
-```
-
-4. Copie o `.env.example` para `.env` e ajuste os valores (especialmente `SECRET_KEY`):
-```bash
-   cp .env.example .env
-```
-
-5. Suba o banco de dados:
-```bash
-   docker compose up -d
-```
-
-6. Aplique as migrations:
-```bash
-   alembic upgrade head
-```
-
-7. Rode a aplicação:
-```bash
-   uvicorn app.main:app --reload
-```
-
-8. Acesse a documentação interativa em `http://localhost:8000/docs`
-
-## Endpoints principais
+## Principais endpoints
 
 | Método | Rota | Descrição |
 |---|---|---|
-| POST | `/auth/register` | Cria um novo usuário |
-| POST | `/auth/login` | Autentica e retorna um token JWT |
-| POST | `/applications/` | Cria uma candidatura |
-| GET | `/applications/` | Lista candidaturas (com filtros opcionais) |
-| GET | `/applications/{id}` | Busca uma candidatura específica |
-| PATCH | `/applications/{id}` | Atualiza parcialmente uma candidatura |
-| DELETE | `/applications/{id}` | Remove uma candidatura |
-| GET | `/applications/stats/summary` | Estatísticas agregadas das candidaturas |
+| POST | `/auth/register` | Cadastro de usuário |
+| POST | `/auth/login` | Autenticação e emissão de token |
+| POST | `/applications/` | Criação de candidatura |
+| GET | `/applications/` | Listagem com filtros opcionais |
+| GET | `/applications/{id}` | Consulta de candidatura |
+| PATCH | `/applications/{id}` | Atualização parcial |
+| DELETE | `/applications/{id}` | Exclusão de candidatura |
+| GET | `/applications/stats/summary` | Estatísticas agregadas |
 
-## Roadmap
+A especificação completa fica disponível no Swagger quando a aplicação está em execução, em `/docs`.
 
-- [x] Autenticação JWT
-- [x] CRUD de candidaturas com filtros
-- [x] Histórico de status e estatísticas
-- [x] Testes automatizados
-- [x] Containerização completa (API + banco)
-- [x] Deploy em produção
+## Como executar localmente
 
-## Demo ao vivo
+### Pré-requisitos
 
-🔗 [https://job-tracker-api-o3eg.onrender.com/docs](https://job-tracker-api-o3eg.onrender.com/docs)
+- Python 3.12 ou superior.
+- Docker Engine e Docker Compose (ou Docker Desktop).
+- Git.
 
-> Nota: hospedado no free tier do Render — a primeira requisição após um período de inatividade pode levar ~30-60s para responder (cold start).
+### 1. Clone o repositório
+
+```bash
+git clone https://github.com/Rafaelferrte/job-tracker-api.git
+cd job-tracker-api
+```
+
+### 2. Crie e ative um ambiente virtual
+
+**Linux / macOS**
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
+
+**Windows (PowerShell)**
+```powershell
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+```
+
+### 3. Instale as dependências
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Configure as variáveis de ambiente
+
+Copie o arquivo de exemplo e ajuste os valores para seu ambiente:
+
+**Linux / macOS**
+```bash
+cp .env.example .env
+```
+
+**Windows (PowerShell)**
+```powershell
+Copy-Item .env.example .env
+```
+
+Configure especialmente a chave secreta e os parâmetros de conexão com o banco. Não compartilhe seu arquivo `.env` nem credenciais reais.
+
+### 5. Inicie o banco de dados
+
+```bash
+docker compose up -d
+```
+
+### 6. Execute as migrações
+
+```bash
+alembic upgrade head
+```
+
+### 7. Inicie a API
+
+```bash
+uvicorn app.main:app --reload
+```
+
+A API ficará disponível em `http://localhost:8000` e a documentação interativa em `http://localhost:8000/docs`.
+
+## Testes
+
+Com as dependências instaladas e as variáveis de ambiente configuradas para o ambiente de testes, execute:
+
+```bash
+pytest
+```
+
+## Demonstração online
+
+A documentação da API está publicada no Render:
+
+**[Acessar Job Tracker API — Swagger](https://job-tracker-api-o3eg.onrender.com/docs)**
+
+> A aplicação utiliza o plano gratuito do Render. Após um período sem acessos, a primeira requisição pode demorar devido ao processo de inicialização (*cold start*).
 
 ## Autor
 
-Rafael — estudante de Desenvolvimento de Software Multiplataforma (Fatec) e Técnico em Desenvolvimento de Sistemas (ETEC).
+**Rafael Ferrete**  
+Estudante de Desenvolvimento de Software Multiplataforma na Fatec.
 
-## Link
-
-https://github.com/Rafaelferrte/job-tracker-api.git
+[GitHub](https://github.com/Rafaelferrte)
